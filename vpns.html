@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SVPN</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0B0D14">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="claude:search" content="SVPN is a Turkish-language mobile VPN app prototype with a dark, soft-neon look. You tap a round power button to simulate connecting, watch a session timer, pick a server country from a bottom sheet and manage notifications. It does not create a real VPN tunnel.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* Tema */
+:root{box-sizing:border-box;color-scheme:dark;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);--c:#00F0FF;--g:#00FF9D;--t:#EEF1F8;--m:#8189A0;--l:rgba(255,255,255,.06);--s:cubic-bezier(.34,1.4,.5,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0B0D14}
+body{display:flex;justify-content:center;align-items:center;color:var(--t);font:500 15px 'Plus Jakarta Sans',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;transition:transform .35s var(--s)}
+button:active{transform:scale(.95)}
+button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.app{position:relative;width:100%;max-width:420px;height:100%;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(circle at 50% 38%,#151b2e,#0B0D14 60%)}
+@media(min-width:500px){.app{max-height:860px;border:1px solid var(--l);border-radius:36px}}
+.app[data-s=on]{background:radial-gradient(circle at 50% 38%,#0c2a2b,#0B0D14 62%)}
+/* Üst ve alt bar */
+header,.brand,.right{display:flex;align-items:center;gap:10px}
+header{justify-content:space-between;padding:18px 20px 8px}
+.brand{font-weight:800;font-size:18px;letter-spacing:.12em}
+.dot{width:8px;height:8px;border-radius:50%;background:#ff5d6c}
+[data-s=wait] .dot{background:var(--c)}
+[data-s=on] .dot{background:var(--g);box-shadow:0 0 10px var(--g);animation:blink 1.8s infinite}
+main{flex:1;position:relative}
+.view{position:absolute;inset:0;overflow-y:auto;padding:8px 20px 16px;opacity:0;visibility:hidden;transform:translateY(16px);transition:.4s var(--s)}
+.view.act{opacity:1;visibility:visible;transform:none}
+nav{display:flex;border-top:1px solid var(--l);padding:8px 0 10px}
+nav button{flex:1;display:grid;justify-items:center;gap:3px;color:var(--m);font-size:11px}
+nav .act{color:var(--c)}
+/* Ana ekran */
+#home{display:flex;flex-direction:column;align-items:center;text-align:center}
+h1{font-size:21px;font-weight:600;margin-top:10px}
+[data-s=on] h1{color:var(--g)}
+.orb{position:relative;width:250px;height:250px;display:grid;place-items:center;margin:auto 0 10px;flex:none}
+.ring,.spin{position:absolute;border-radius:50%;inset:0;border:1px solid var(--l);pointer-events:none}
+.ring.b{inset:20px}
+[data-s=on] .ring{border-color:#00ff9d2e}
+.spin{inset:9px;border:0;opacity:0;background:conic-gradient(transparent 30%,var(--c));-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 3px),#000 0);mask:radial-gradient(farthest-side,#0000 calc(100% - 3px),#000 0)}
+[data-s=wait] .spin{opacity:1;animation:rot .9s linear infinite}
+#pow{width:170px;height:170px;border-radius:50%;background:linear-gradient(160deg,#1b2031,#0e1018);border:1px solid #ffffff1a;display:grid;place-items:center;animation:breathe 4s ease-in-out infinite}
+[data-s=on] #pow{color:var(--g);border-color:#00ff9d66;box-shadow:0 0 55px #00ff9d3d,inset 0 0 34px #00ff9d1c;animation:none}
+#pow .on,[data-s=on] #pow .off{display:none}
+[data-s=on] #pow .on{display:block}
+.time{font-size:40px;font-weight:400;font-variant-numeric:tabular-nums}
+.hint{color:var(--m);font-size:13px;margin:2px 0 auto}
+/* Kartlar */
+.card,.row{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:13px 16px;border:1px solid var(--l);border-radius:18px;background:#ffffff08;backdrop-filter:blur(16px)}
+.card{margin-top:16px}
+.flag{font-size:28px}
+.nm{flex:1;font-weight:600}
+small{display:block;color:var(--m);font-size:12px;font-weight:400}
+.ms{font-variant-numeric:tabular-nums;color:var(--m);font-size:13px;min-width:48px;text-align:right}
+.row{margin-bottom:8px}
+.row.sel{border-color:#00f0ff66;background:#00f0ff0d}
+.sig{display:flex;gap:2px;align-items:flex-end}
+.sig i{width:3px;border-radius:2px;background:#ffffff22}
+.sig .y{background:var(--c)}
+h2{font-size:22px;margin:4px 0 16px}
+.switch{width:46px;height:28px;border-radius:20px;background:#ffffff1c;padding:3px;flex:none}
+.switch::after{content:"";display:block;width:22px;height:22px;border-radius:50%;background:#fff;transition:.35s var(--s)}
+.switch[aria-checked=true]{background:#00b8c4}
+.switch[aria-checked=true]::after{transform:translateX(18px)}
+/* Alt sayfa, izin penceresi, bildirim */
+.scrim{position:absolute;inset:0;background:#04050acc;opacity:0;visibility:hidden;transition:.3s;z-index:2}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:80%;overflow-y:auto;padding:12px 18px 20px;background:#121522f2;border:1px solid var(--l);border-radius:28px 28px 0 0;transform:translateY(105%);visibility:hidden;transition:.45s var(--s);z-index:3}
+.sheet.open,.scrim.open{visibility:visible;opacity:1;transform:none}
+.grab{width:40px;height:4px;border-radius:4px;background:#ffffff2b;margin:0 auto 16px}
+.sheet p{color:var(--m);line-height:1.6;margin-bottom:18px}
+.cta{width:100%;padding:15px;border-radius:16px;background:var(--c);color:#041014;font-weight:800}
+.ghost{width:100%;padding:13px;color:var(--m)}
+.toast{position:absolute;top:12px;left:14px;right:14px;z-index:4;padding:13px 16px;border-radius:16px;background:#171b2bf5;border:1px solid var(--l);box-shadow:0 14px 34px #0009;transform:translateY(-160%);visibility:hidden;transition:.5s var(--s)}
+.toast.open{transform:none;visibility:visible}
+/* Açılış */
+.splash{position:absolute;inset:0;z-index:5;background:#0B0D14;display:grid;place-content:center;justify-items:center;gap:18px;font-weight:800;font-size:28px;letter-spacing:.3em;transition:.55s cubic-bezier(.4,0,.2,1)}
+.splash>*{animation:pop 1.3s var(--s) both}
+.splash.out{opacity:0;transform:translateY(-28px);visibility:hidden}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none;filter:drop-shadow(0 0 16px #00f0ff77)}}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes blink{50%{opacity:.35}}
+@keyframes breathe{0%,100%{box-shadow:0 16px 40px #0008,0 0 0 #00f0ff00}50%{box-shadow:0 16px 40px #0008,0 0 36px #00f0ff24}}
+@media(max-height:700px){.orb{zoom:.8}.time{font-size:32px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="logo" viewBox="0 0 48 48"><path d="M24 3 42 10v13c0 11-8 18-18 22C14 41 6 34 6 23V10z" stroke="#00F0FF" stroke-width="2.4"/><circle cx="20" cy="23" r="7.5" stroke="#00F0FF" stroke-width="2.4"/><circle cx="28" cy="23" r="7.5" stroke="#00FF9D" stroke-width="2.4"/></symbol></svg>
+
+<div class="app" id="app" data-s="off">
+ <header>
+  <div class="brand"><svg width="28" height="28"><use href="#logo"/></svg>SVPN</div>
+  <div class="right"><span class="dot" aria-hidden="true"></span><button data-v="set" aria-label="Ayarlar"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></div>
+ </header>
+ <main>
+  <section class="view act" id="home">
+   <h1 id="title" aria-live="polite">Korumasız</h1>
+   <div class="orb"><i class="ring"></i><i class="ring b"></i><i class="spin"></i>
+    <button id="pow" aria-label="Bağlan">
+     <svg class="off" width="56" height="56" viewBox="0 0 24 24"><path d="M12 3v9M7 6.5a8 8 0 1 0 10 0"/></svg>
+     <svg class="on" width="62" height="62" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></svg>
+    </button>
+   </div>
+   <div class="time" id="time">00:00:00</div>
+   <div class="hint" id="hint">Bağlanmak için dokun</div>
+   <button class="card" id="cur" aria-label="Sunucu değiştir"></button>
+  </section>
+  <section class="view" id="srv"><h2>Sunucular</h2><div class="list"></div></section>
+  <section class="view" id="set"><h2>Ayarlar</h2>
+   <div class="row"><span class="nm">Bildirimler<small>Bağlantı ve kopma uyarıları</small></span><button class="switch" id="nt" role="switch" aria-label="Bildirimler"></button></div>
+   <div class="row"><span class="nm">Demo sürüm<small>Gerçek VPN tüneli kurmaz, trafiğini şifrelemez. Ping değerleri örnektir.</small></span></div>
+  </section>
+ </main>
+ <nav>
+  <button class="act" data-v="home"><svg width="23" height="23" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/></svg>Ana Ekran</button>
+  <button data-v="srv"><svg width="23" height="23" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18"/></svg>Sunucular</button>
+  <button data-v="set"><svg width="23" height="23" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Ayarlar</button>
+ </nav>
+
+ <div class="scrim" id="scrim"></div>
+ <div class="sheet" id="sheet" role="dialog" aria-label="Sunucu seç"><div class="grab"></div><h2>Sunucu seç</h2><div class="list"></div></div>
+ <div class="sheet" id="perm" role="dialog" aria-label="Bildirim izni"><div class="grab"></div><h2>Bildirim izni</h2><p>Bağlantı durumunu ve kopma uyarılarını takip etmek için bildirimlere izin ver.</p><button class="cta" id="yes">İzin ver</button><button class="ghost" id="no">Şimdi değil</button></div>
+ <div class="toast" id="toast" role="status"></div>
+ <div class="splash" id="splash"><svg width="110" height="110"><use href="#logo"/></svg><span>SVPN</span></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id), all=q=>document.querySelectorAll(q);
+/* Sunucular: bayrak, ülke, şehir, örnek ping */
+const S=[['🇹🇷','Türkiye','İstanbul',12],['🇩🇪','Almanya','Frankfurt',32],['🇳🇱','Hollanda','Amsterdam',38],['🇨🇭','İsviçre','Zürih',41],['🇬🇧','İngiltere','Londra',58],['🇺🇸','ABD','New York',124],['🇯🇵','Japonya','Tokyo',238]];
+/* Tercihleri sakla (depolama kapalıysa sessizce geç) */
+const store={get(k){try{return localStorage.getItem('svpn_'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('svpn_'+k,v)}catch(e){}}};
+let sel=+(store.get('sel')??1), notif=store.get('notif'), state='off', start, tick, wait, hide;
+
+const bars=p=>{const n=p<40?4:p<80?3:p<150?2:1;return '<span class="sig">'+[1,2,3,4].map(i=>`<i class="${i<=n?'y':''}" style="height:${i*3+3}px"></i>`).join('')+'</span>'};
+const info=([f,c,city])=>`<span class="flag">${f}</span><span class="nm">${c}<small>${city}</small></span>`;
+
+function render(){
+ $('cur').innerHTML=info(S[sel])+`<span class="ms">${S[sel][3]} ms</span><span aria-hidden="true">›</span>`;
+ all('.list').forEach(l=>l.innerHTML=S.map((s,i)=>`<button class="row${i==sel?' sel':''}" data-i="${i}" aria-pressed="${i==sel}">${info(s)}${bars(s[3])}<span class="ms">${s[3]} ms</span></button>`).join(''));
+ $('nt').setAttribute('aria-checked',notif=='yes');
+}
+function toast(title,text){
+ if(notif!='yes')return;
+ $('toast').innerHTML=`${title}<small>${text}</small>`;
+ $('toast').classList.add('open');clearTimeout(hide);
+ hide=setTimeout(()=>$('toast').classList.remove('open'),2800);
+}
+function setState(s){
+ state=s;$('app').dataset.s=s;
+ $('title').textContent={off:'Korumasız',wait:'Bağlanıyor...',on:'Güvenli Bağlantı'}[s];
+ $('hint').textContent={off:'Bağlanmak için dokun',wait:'İptal etmek için dokun',on:'Bağlantıyı kesmek için dokun'}[s];
+ $('pow').setAttribute('aria-label',s=='off'?'Bağlan':'Bağlantıyı kes');
+}
+function stopClock(){clearTimeout(wait);clearInterval(tick);$('time').textContent='00:00:00'}
+function clock(){const s=Math.floor((Date.now()-start)/1000);$('time').textContent=[s/3600,s/60%60,s%60].map(n=>String(Math.floor(n)).padStart(2,'0')).join(':')}
+function connect(ms){
+ stopClock();setState('wait');
+ wait=setTimeout(()=>{setState('on');start=Date.now();tick=setInterval(clock,250);navigator.vibrate?.(30);toast('Güvenli bağlantı kuruldu',S[sel][1]+' sunucusu')},ms);
+}
+function disconnect(title){
+ const was=state;stopClock();setState('off');
+ if(was=='on')toast(title,'Koruma şu an kapalı');
+}
+/* Pencereler ve sekmeler */
+const openSheet=id=>{$(id).classList.add('open');$('scrim').classList.add('open')};
+const closeSheets=()=>all('.sheet,.scrim').forEach(e=>e.classList.remove('open'));
+const show=v=>{closeSheets();all('.view').forEach(e=>e.classList.toggle('act',e.id==v));all('nav button').forEach(b=>b.classList.toggle('act',b.dataset.v==v))};
+
+/* İzin: önce kendi penceremiz, sonra tarayıcı izni */
+function answer(a){
+ notif=a;store.set('notif',a);render();closeSheets();
+ if(a=='yes')try{Notification.requestPermission()?.catch(()=>{})}catch(e){}
+}
+$('yes').onclick=()=>{answer('yes');connect(1800)};
+$('no').onclick=()=>{answer('no');connect(1800)};
+$('pow').onclick=()=>{if(state!='off')disconnect('Bağlantı kesildi');else if(!notif)openSheet('perm');else connect(1800)};
+$('nt').onclick=()=>answer(notif=='yes'?'no':'yes');
+$('cur').onclick=()=>openSheet('sheet');
+$('scrim').onclick=closeSheets;
+all('[data-v]').forEach(b=>b.onclick=()=>show(b.dataset.v));
+all('.list').forEach(l=>l.onclick=e=>{
+ const row=e.target.closest('[data-i]');if(!row)return;
+ const i=+row.dataset.i, changed=i!=sel;
+ sel=i;store.set('sel',i);render();show('home');
+ if(changed&&state!='off'){connect(1200);toast('Yeniden bağlanılıyor',S[i][1]+' sunucusu')}
+});
+addEventListener('offline',()=>state!='off'&&disconnect('Bağlantı koptu'));
+addEventListener('keydown',e=>e.key=='Escape'&&closeSheets());
+render();
+setTimeout(()=>$('splash').classList.add('out'),1700);
+</script>
+</body>
+</html>
